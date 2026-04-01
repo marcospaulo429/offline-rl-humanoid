@@ -1,0 +1,33 @@
+{
+  "repo_id": "USC-PSI-Lab/humanoid-everyday",
+  "task_query": "Basic/pick",
+  "matched_tasks": {
+    "Basic/pick_a_3d_printing_filament_and_put_it_inside_the_container": 51,
+    "Basic/pick_a_bag_of_fork_and_place_it_in_a_container": 52,
+    "Basic/pick_a_calculator_from_a_container_and_put_it_on_the_desk": 53,
+    "Basic/pick_a_chess_piece_and_place_it_in_a_container": 54,
+    "Basic/pick_a_electric_screwdriver_and_place_it_in_a_container": 55,
+    "Basic/pick_a_hammer_and_place_on_table": 56,
+    "Basic/pick_a_multi_meter_and_place_it_in_a_container": 57,
+    "Basic/pick_a_oven_glove_on_top_of_the_container_and_put_it_into_a_rectangular_container": 58,
+    "Basic/pick_a_plastic_water_bottle_and_place_it_in_a_container": 59,
+    "Basic/pick_a_plate_and_put_it_on_the_tray": 60,
+    "Basic/pick_a_power_strip_and_put_it_inside_a_container": 61,
+    "Basic/pick_a_shampoo_and_place_it_in_a_container": 62,
+    "Basic/pick_a_smaller_container_and_put_it_inside_a_bigger_container": 63,
+    "Basic/pick_a_t-shirt_and_place_it_in_a_container": 64,
+    "Basic/pick_a_tennis_ball_and_place_it_in_a_container": 65,
+    "Basic/pick_a_umbrella_and_place_it_in_a_container": 66,
+    "Basic/pick_a_web_cam_and_place_it_in_a_container": 67,
+    "Basic/pick_an_air_purify_spray_and_put_it_inside_a_container": 68,
+    "Basic/pick_the_tape_and_place_in_a_container": 69,
+    "Basic/pick_up_a_football_and_put_in_a_container": 70,
+    "Basic/pick_up_a_pillow": 71,
+    "Basic/pick_up_a_plier": 72,
+    "Basic/pick_up_a_tripod_and_stand_it_on_the_desk": 73
+  },
+  "num_episodes": 1,
+  "episode_indices": [
+    2040
+  ]
+}

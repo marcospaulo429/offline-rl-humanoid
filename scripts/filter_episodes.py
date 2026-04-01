@@ -1,8 +1,8 @@
 """
-Step 1 — Filter pick-and-place episodes from the dataset metadata.
+Step 1 — Filter pick-and-place episodes from the dataset metadata (LeRobot v2.1 on Hub).
 
-Downloads ONLY the meta/ folder (~few KB) to discover episode indices before
-pulling any heavy video or parquet files.
+Uses only ``huggingface_hub`` + ``meta/*.jsonl`` — no ``lerobot`` runtime required.
+Modern ``lerobot`` wheels target dataset format v3.0 and do not load v2.1 hubs.
 
 Usage:
     uv run bc-filter
@@ -12,76 +12,32 @@ import argparse
 import json
 from pathlib import Path
 
-from lerobot.common.datasets.lerobot_dataset import LeRobotDatasetMetadata
+from src.hub_v21 import filter_episode_indices_by_task_substring
 
 REPO_ID = "USC-PSI-Lab/humanoid-everyday"
-DEFAULT_TASK = "pick and place"
+# Task labels on Hub look like ``Basic/pick_a_...`` / ``HRI/pick_up_...`` — there is no literal "pick and place" string.
+DEFAULT_TASK = "Basic/pick"
 DEFAULT_OUTPUT = "outputs/pick_and_place_episodes.json"
-
-
-def filter_episodes(
-    repo_id: str,
-    task_query: str,
-) -> tuple[list[int], dict[str, int]]:
-    """
-    Load only the meta/ directory and return episode indices whose task label
-    contains *task_query* (case-insensitive substring match).
-
-    Returns:
-        episode_indices: sorted list of matching episode indices
-        matched_tasks: {task_string: task_index} for every matched task label
-    """
-    print(f"Fetching metadata from '{repo_id}' (meta/ only)…")
-    meta = LeRobotDatasetMetadata(repo_id)
-
-    print(f"  Total episodes : {meta.total_episodes}")
-    print(f"  Total tasks    : {meta.total_tasks}")
-
-    # Find all task labels that contain the query (case-insensitive)
-    query_lower = task_query.lower()
-    matched_tasks = {
-        task_str: task_idx
-        for task_str, task_idx in meta.task_to_task_index.items()
-        if query_lower in task_str.lower()
-    }
-
-    if not matched_tasks:
-        available = list(meta.tasks.values())
-        raise ValueError(
-            f"No task matching '{task_query}' found.\n"
-            f"Available tasks (sample): {available[:20]}"
-        )
-
-    matched_task_indices = set(matched_tasks.values())
-    print(f"  Matched tasks  : {matched_tasks}")
-
-    episode_indices: list[int] = []
-    for ep_idx, ep in meta.episodes.items():
-        ep_task_indices = {
-            meta.task_to_task_index[t]
-            for t in ep["tasks"]
-            if t in meta.task_to_task_index
-        }
-        if ep_task_indices & matched_task_indices:
-            episode_indices.append(ep_idx)
-
-    return sorted(episode_indices), matched_tasks
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Filter pick-and-place episodes from LeRobot dataset metadata."
+        description="Filter pick-and-place episodes from LeRobot v2.1 metadata on the Hub."
     )
     parser.add_argument("--repo-id", default=REPO_ID, help="HuggingFace dataset repo id")
     parser.add_argument("--task", default=DEFAULT_TASK, help="Task substring to match")
     parser.add_argument("--output", default=DEFAULT_OUTPUT, help="Output JSON path")
     args = parser.parse_args()
 
-    episode_indices, matched_tasks = filter_episodes(args.repo_id, args.task)
+    print(f"Fetching metadata from '{args.repo_id}' (meta/*.jsonl via Hub API)…")
+    episode_indices, matched_tasks = filter_episode_indices_by_task_substring(
+        args.repo_id, args.task
+    )
 
+    print(f"  Matched task labels: {len(matched_tasks)}")
     print(f"\n  Found {len(episode_indices)} matching episodes")
     if episode_indices:
-        print(f"  Index range    : {episode_indices[0]} – {episode_indices[-1]}")
+        print(f"  Index range       : {episode_indices[0]} – {episode_indices[-1]}")
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

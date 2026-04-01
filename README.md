@@ -121,8 +121,10 @@ do not pull training-only packages when you only want to explore the dataset.
 
 | Extra | Purpose | Packages (summary) |
 |-------|---------|-------------------|
-| **`viz`** | Steps 1–2 — `bc-filter`, `bc-visualize` | `lerobot` (git), `huggingface-hub` |
-| **`train`** | Steps 3–4 — `bc-train`, `bc-export`, plus `src/` dataset/model code at runtime | `lerobot`, `torch`, `torchvision`, `wandb`, `onnx`, `onnxruntime`, `numpy`, `tqdm`, `huggingface-hub` |
+| **`viz`** | Steps 1–2 — `bc-filter`, `bc-visualize` | `huggingface-hub` only |
+| **`train`** | Steps 3–4 — `bc-train`, `bc-export`, plus `src/` dataset/model code at runtime | `lerobot` (git, for `decode_video_frames`), `torch`, `torchvision`, `wandb`, `onnx`, `onnxruntime`, `numpy`, `pandas`, `pyarrow`, `tqdm`, `huggingface-hub` |
+
+The Hub dataset is **LeRobot v2.1** (`codebase_version` 2.1). `lerobot` ≥0.5 ships a v3.0 dataset stack, so this project reads `meta/*.jsonl`, parquet, and videos via the Hub API and `BCDataset` instead of `LeRobotDataset`.
 
 **Choose what to install:**
 
@@ -165,19 +167,21 @@ This produces `outputs/pick_and_place_episodes.json` with content like:
 ```json
 {
   "repo_id": "USC-PSI-Lab/humanoid-everyday",
-  "task_query": "pick and place",
-  "matched_tasks": { "pick and place": 3 },
-  "num_episodes": 182,
-  "episode_indices": [14, 15, 16, ...]
+  "task_query": "Basic/pick",
+  "matched_tasks": { "Basic/pick_a_hammer_and_place_on_table": 42 },
+  "num_episodes": 932,
+  "episode_indices": [2040, 2041, ...]
 }
 ```
+
+Task names on the Hub look like `Basic/pick_a_...` or `HRI/pick_up_...`; there is no single literal `"pick and place"` label. The default `--task` matches the **`Basic/pick`** prefix so you get tabletop pick-and-place style episodes.
 
 ### Options
 
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--repo-id` | `USC-PSI-Lab/humanoid-everyday` | HuggingFace dataset repo id |
-| `--task` | `pick and place` | Substring to match against task labels (case-insensitive) |
+| `--task` | `Basic/pick` | Substring to match against task labels (case-insensitive) |
 | `--output` | `outputs/pick_and_place_episodes.json` | Output path for the episode index list |
 
 ```bash

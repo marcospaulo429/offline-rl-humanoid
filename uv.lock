@@ -1273,6 +1273,9 @@ train = [
     { name = "numpy" },
     { name = "onnx" },
     { name = "onnxruntime" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
+    { name = "pyarrow" },
     { name = "torch", version = "2.6.0+cu124", source = { registry = "https://download.pytorch.org/whl/cu124" }, marker = "sys_platform == 'linux'" },
     { name = "torch", version = "2.10.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torchvision", version = "0.21.0+cu124", source = { registry = "https://download.pytorch.org/whl/cu124" }, marker = "sys_platform == 'linux'" },
@@ -1282,7 +1285,6 @@ train = [
 ]
 viz = [
     { name = "huggingface-hub" },
-    { name = "lerobot" },
 ]
 
 [package.metadata]
@@ -1290,10 +1292,11 @@ requires-dist = [
     { name = "huggingface-hub", marker = "extra == 'train'", specifier = ">=0.23.0" },
     { name = "huggingface-hub", marker = "extra == 'viz'", specifier = ">=0.23.0" },
     { name = "lerobot", marker = "extra == 'train'", git = "https://github.com/huggingface/lerobot" },
-    { name = "lerobot", marker = "extra == 'viz'", git = "https://github.com/huggingface/lerobot" },
     { name = "numpy", marker = "extra == 'train'", specifier = ">=1.26.0" },
     { name = "onnx", marker = "extra == 'train'", specifier = ">=1.16.0" },
     { name = "onnxruntime", marker = "extra == 'train'", specifier = ">=1.18.0" },
+    { name = "pandas", marker = "extra == 'train'", specifier = ">=2.0.0" },
+    { name = "pyarrow", marker = "extra == 'train'", specifier = ">=14.0.0" },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'train'", specifier = ">=2.2.0", index = "https://download.pytorch.org/whl/cu124" },
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'train'", specifier = ">=2.2.0" },
     { name = "torchvision", marker = "sys_platform == 'linux' and extra == 'train'", specifier = ">=0.17.0", index = "https://download.pytorch.org/whl/cu124" },

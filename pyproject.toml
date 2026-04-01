@@ -1,0 +1,67 @@
+[project]
+name = "offline-rl-humanoid"
+version = "0.1.0"
+description = "Behavior Cloning pipeline for humanoid pick-and-place manipulation (Unitree G1)"
+requires-python = ">=3.12"
+# Install with extras — see README. Plain `uv sync` installs no runtime deps.
+dependencies = []
+
+# ---------------------------------------------------------------------------
+# Optional dependency groups (use: uv sync --extra <name>)
+#
+#   viz   — Steps 1–2 only: filter episode indices + copy videos for inspection.
+#           Pulls LeRobot + Hugging Face Hub. Lighter than `train` (no W&B, ONNX).
+#
+#   train — Full BC pipeline: Steps 3–4 (dataset wrapper, training, export).
+#           Adds PyTorch (CUDA wheels on Linux), W&B, ONNX stack, NumPy, tqdm,
+#           and LeRobot for data loading during training.
+# ---------------------------------------------------------------------------
+[project.optional-dependencies]
+viz = [
+    "huggingface-hub>=0.23.0",
+    "lerobot @ git+https://github.com/huggingface/lerobot",
+]
+train = [
+    "huggingface-hub>=0.23.0",
+    "lerobot @ git+https://github.com/huggingface/lerobot",
+    "numpy>=1.26.0",
+    "onnx>=1.16.0",
+    "onnxruntime>=1.18.0",
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
+    "tqdm>=4.66.0",
+    "wandb>=0.17.0",
+]
+
+[project.scripts]
+bc-filter   = "scripts.filter_episodes:main"
+bc-visualize = "scripts.visualize_episodes:main"
+bc-train    = "src.train:main"
+bc-export   = "scripts.export_policy:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src", "scripts"]
+
+# ---------------------------------------------------------------------------
+# uv: PyTorch CUDA index (Linux + CUDA 12.4) — applies to `train` extra.
+# Remove or adjust for CPU-only / macOS / different CUDA version.
+# ---------------------------------------------------------------------------
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu124", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu124", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url  = "https://download.pytorch.org/whl/cu124"
+explicit = true
